@@ -34,7 +34,7 @@ jobs:
           SCHEDULE_PATH: ig_schedule.json
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-          PUBLIC_VIDEO_BASE_URL: https://github.com/naysharvora0509-cmyk/animated-reels-autopost/releases/download/reels-v1
+          PUBLIC_VIDEO_BASE_URL: https://raw.githubusercontent.com/naysharvora0509-cmyk/animated-reels-autopost/main/videos
           FORCE_PUBLISH_NEXT: ${{ github.event.inputs.force_publish_next }}
         run: python3 publish_instagram.py
 

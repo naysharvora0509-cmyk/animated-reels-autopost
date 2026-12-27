@@ -11,6 +11,6 @@ Automatically publishes **41 vertical `9:16` animated Reels** (Weeks 1 & 2: **De
    - `IG_ACCESS_TOKEN`
 4. Open the **Actions** tab → click **Auto-Publish Instagram Reels (IST)** → **Run workflow** to verify!
 
-All **41 vertical `.mp4` videos** are already hosted publicly on this repo's **`reels-v1`** Release (`PUBLIC_VIDEO_BASE_URL` is pre-configured).
+All **41 vertical `.mp4` videos** are already hosted publicly inside this repo's `videos/` folder via GitHub's CDN (`PUBLIC_VIDEO_BASE_URL` is pre-configured).
 
 > **Note:** Long-lived Meta User tokens last ~60 days. To make it never expire, generate a **System User** token in Meta Business Manager when convenient.
