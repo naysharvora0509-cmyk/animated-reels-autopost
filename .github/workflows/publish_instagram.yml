@@ -1,0 +1,49 @@
+name: Auto-Publish Instagram Reels (IST)
+
+on:
+  schedule:
+    # 07:00 UTC = 12:30 PM IST
+    - cron: '0 7 * * *'
+    # 14:00 UTC = 7:30 PM IST
+    - cron: '0 14 * * *'
+  workflow_dispatch:
+    inputs:
+      force_publish_next:
+        description: 'Publish the next pending Reel immediately (ignores schedule time)'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish_reel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Publish next due Instagram Reel
+        env:
+          SCHEDULE_PATH: ig_schedule.json
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          PUBLIC_VIDEO_BASE_URL: https://github.com/naysharvora0509-cmyk/animated-reels-autopost/releases/download/reels-v1
+          FORCE_PUBLISH_NEXT: ${{ github.event.inputs.force_publish_next }}
+        run: python3 publish_instagram.py
+
+      - name: Commit updated schedule
+        run: |
+          if ! git diff --quiet ig_schedule.json; then
+            git config user.name "AutoPublisher Bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add ig_schedule.json
+            git commit -m "Mark published Instagram Reel in ig_schedule.json"
+            git push
+          fi
