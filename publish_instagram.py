@@ -69,11 +69,14 @@ def main():
     e = due[0]
     video_url = f"{base_url}/{e['filename']}"
     caption = e["caption"][:2150]
-    print(f"Creating IG Reel container for {e['filename']} ({e['publish_ist']})...")
+    # Support BOTH Instagram API with Instagram Login (no Facebook Page needed; tokens start with IG)
+    # and Instagram API with Facebook Login (tokens start with EAA).
+    graph_host = "graph.instagram.com" if ig_token.startswith("IG") else "graph.facebook.com"
+    print(f"Creating IG Reel container via {graph_host} for {e['filename']} ({e['publish_ist']})...")
     print(f"  video_url: {video_url}")
 
     # Step 1: Create Reel media container
-    create_url = f"https://graph.facebook.com/{GRAPH_VERSION}/{ig_user}/media"
+    create_url = f"https://{graph_host}/{GRAPH_VERSION}/{ig_user}/media"
     res1 = _http_json(
         create_url,
         {
@@ -88,7 +91,7 @@ def main():
     print(f"  Container created: {cid}")
 
     # Step 2: Poll processing status until Meta finishes transcoding (up to 180s)
-    status_url = f"https://graph.facebook.com/{GRAPH_VERSION}/{cid}?fields=status_code,status&access_token={ig_token}"
+    status_url = f"https://{graph_host}/{GRAPH_VERSION}/{cid}?fields=status_code,status&access_token={ig_token}"
     for attempt in range(36):
         time.sleep(5)
         st = _http_json(status_url)
@@ -102,7 +105,7 @@ def main():
         raise TimeoutError(f"Container {cid} did not finish processing within 180s.")
 
     # Step 3: Publish Reel
-    pub_url = f"https://graph.facebook.com/{GRAPH_VERSION}/{ig_user}/media_publish"
+    pub_url = f"https://{graph_host}/{GRAPH_VERSION}/{ig_user}/media_publish"
     res2 = _http_json(pub_url, {"creation_id": cid, "access_token": ig_token})
     media_id = res2["id"]
 
